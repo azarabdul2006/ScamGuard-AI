@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamGuard Pro | AI Defense</title>
+    <style>
+        :root {
+            --glow-color: #00ffcc; 
+            --bg-dark: #05050a;
+            --card-bg: #111;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle, #0a0a15, #000);
+            color: white;
+            transition: background 0.5s ease;
+        }
+
+        .topbar {
+            text-align: center;
+            font-size: 24px;
+            padding: 20px;
+            background: black;
+            color: var(--glow-color);
+            font-weight: bold;
+            border-bottom: 2px solid var(--glow-color);
+            box-shadow: 0 0 15px var(--glow-color);
+            position: relative;
+        }
+
+        /* ── Helpline Badge ─────────────────────────────────────── */
+        .helpline-badge {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1.5px solid #ffa500;
+            border-radius: 999px;
+            padding: 7px 14px 7px 10px;
+            z-index: 10000;
+            cursor: default;
+            box-shadow: 0 0 10px rgba(255, 165, 0, 0.25);
+            text-decoration: none;
+            transition: box-shadow 0.25s, border-color 0.25s;
+        }
+        .helpline-badge:hover {
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.55);
+            border-color: #ffd04d;
+        }
+        .helpline-badge .phone-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #ffa500;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .helpline-badge .phone-icon svg {
+            width: 13px;
+            height: 13px;
+            fill: #000;
+        }
+        .helpline-badge .badge-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .helpline-badge .badge-label {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            color: #ffa500;
+            text-transform: uppercase;
+        }
+        .helpline-badge .badge-number {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        /* Tooltip */
+        .helpline-badge::after {
+            content: 'Report Cyber Fraud Immediately';
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #111;
+            color: #ffa500;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 165, 0, 0.35);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .helpline-badge:hover::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            .helpline-badge {
+                top: auto;
+                bottom: 108px;
+                right: 100px;
+                padding: 6px 10px 6px 8px;
+            }
+            .helpline-badge .badge-label { display: none; }
+            .helpline-badge .badge-number { font-size: 13px; }
+            .helpline-badge .phone-icon { width: 20px; height: 20px; }
+            .helpline-badge .phone-icon svg { width: 11px; height: 11px; }
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card, .info-panel, .info-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.1);
+        }
+
+        .scanner-container {
+            background: #0d0d1a;
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px solid var(--glow-color);
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.2);
+        }
+
+        input, textarea {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-scan {
+            background: var(--glow-color);
+            color: #000;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--glow-color);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-report {
+            background: transparent;
+            color: #fff;
+            padding: 12px 30px;
+            margin-top: 20px;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .blink-urgent {
+            animation: blink-animation 0.8s infinite;
+        }
+
+        @keyframes blink-animation {
+            50% { background-color: #ff4d4d; box-shadow: 0 0 25px #ff4d4d; }
+        }
+
+        /* ── ADD SCAM blink (Medium Risk only) ────────────────── */
+
+        .blink-medium {
+    animation: addScamBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes addScamBlink {
+    0%, 100% {
+        background-color: rgba(255, 165, 0, 0.1);
+        border-color: #ffa500;
+        color: #ffa500;
+        box-shadow: 0 0 10px rgba(255, 165, 0, 0.4);
+    }
+    50% {
+        background-color: #ffa500;
+        border-color: #ffd04d;
+        color: #000;
+        box-shadow: 0 0 25px rgba(255, 165, 0, 0.9),
+                    0 0 45px rgba(255, 200, 0, 0.6);
+        transform: scale(1.05);
+    }
+}
+
+        #result-area {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            display: none;
+            border: 1.5px solid var(--glow-color);
+            box-shadow: 0 0 20px rgba(0,255,204,0.08);
+            animation: resultReveal 0.4s cubic-bezier(.34,1.56,.64,1);
+        }
+        @keyframes resultReveal {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ── Risk Meter ─────────────────────────────────────── */
+        .risk-meter-wrap {
+            margin: 12px 0 8px;
+        }
+        .risk-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            width: 0%;
+            transition: width 0.9s cubic-bezier(.25,.8,.25,1), background 0.5s;
+            box-shadow: 0 0 8px currentColor;
+        }
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #555;
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Scan loading pulse ─────────────────────────────── */
+        #scan-loading {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(0,255,204,0.04);
+            border: 1px solid rgba(0,255,204,0.15);
+            text-align: center;
+            color: #00ffcc;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+        .scan-dots span {
+            display: inline-block;
+            width: 7px; height: 7px;
+            background: #00ffcc;
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: scanDot 1.1s ease-in-out infinite;
+        }
+        .scan-dots span:nth-child(2) { animation-delay: .2s; }
+        .scan-dots span:nth-child(3) { animation-delay: .4s; }
+        @keyframes scanDot {
+            0%,60%,100% { transform: translateY(0); opacity:.4; }
+            30% { transform: translateY(-6px); opacity:1; }
+        }
+
+        /* ── Input validation shake ─────────────────────────── */
+        @keyframes inputShake {
+            0%,100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .input-shake { animation: inputShake 0.4s ease; border-color: #ff4d4d !important; }
+        .input-error-msg {
+            color: #ff4d4d;
+            font-size: 12px;
+            margin: -6px 0 8px;
+            display: none;
+            text-align: left;
+            padding-left: 4px;
+        }
+
+        /* ============================================================
+           SCAMGUARD CHATBOT WIDGET STYLES
+           ============================================================ */
+
+        :root {
+            --bot-dark:   #05050a;
+            --bot-mid:    #0d1f35;
+            --bot-light:  #d0f0ff;
+            --bot-white:  #ffffff;
+            --bot-cyan:   #00ffcc;
+            --bot-cyan2:  #00b8d4;
+            --bot-bubble: #091a2d;
+            --bot-radius: 18px;
+            --bot-shadow: 0 8px 40px rgba(0,255,204,.18), 0 2px 12px rgba(0,0,0,.6);
+        }
+
+        #bot-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #0d1f35, #05050a);
+            border: 2.5px solid var(--bot-cyan);
+            box-shadow: 0 0 20px var(--bot-cyan), var(--bot-shadow);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+        }
+        #bot-fab:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 32px var(--bot-cyan), var(--bot-shadow);
+        }
+        #bot-fab svg { width: 36px; height: 36px; }
+
+        #bot-fab::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2px solid var(--bot-cyan);
+            opacity: 0;
+            animation: fabPulse 2.5s ease-out infinite;
+        }
+        @keyframes fabPulse {
+            0%   { transform: scale(1);   opacity: .7; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        #bot-widget {
+            position: fixed;
+            bottom: 108px;
+            right: 28px;
+            width: 345px;
+            background: linear-gradient(160deg, #0d1f35 0%, #05050a 100%);
+            border-radius: var(--bot-radius);
+            border: 1.5px solid rgba(0,255,204,.25);
+            box-shadow: var(--bot-shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9998;
+            transform-origin: bottom right;
+            transform: scale(0) translateY(10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .25s;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        #bot-widget.open {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .bot-header {
+            background: linear-gradient(90deg, #091a2d, #0d2b4e);
+            padding: 14px 14px 0;
+            border-bottom: 1px solid rgba(0,255,204,.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .bot-header-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 6px;
+        }
+        .bot-gear {
+            width: 24px;
+            height: 24px;
+            background: rgba(0,255,204,.08);
+            border: 1px solid rgba(0,255,204,.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .bot-gear:hover { background: rgba(0,255,204,.2); }
+        .bot-gear svg { width: 13px; height: 13px; fill: var(--bot-cyan); }
+
+        .bot-robot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 10px;
+            position: relative;
+        }
+        .bot-antennae {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 2px;
+            position: relative;
+            z-index: 2;
+        }
+        .bot-antenna { display: flex; flex-direction: column; align-items: center; }
+        .bot-antenna-ball {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--bot-cyan);
+            box-shadow: 0 0 8px var(--bot-cyan);
+            animation: antennaPulse 2s ease-in-out infinite alternate;
+        }
+        .bot-antenna:last-child .bot-antenna-ball { animation-delay: .5s; }
+        .bot-antenna-stem {
+            width: 2.5px; height: 10px;
+            background: linear-gradient(to bottom, var(--bot-cyan), var(--bot-mid));
+            border-radius: 2px;
+        }
+        @keyframes antennaPulse {
+            from { box-shadow: 0 0 6px var(--bot-cyan); opacity: .8; }
+            to   { box-shadow: 0 0 16px var(--bot-cyan), 0 0 24px var(--bot-cyan2); opacity: 1; }
+        }
+        .bot-head {
+            width: 78px; height: 72px;
+            background: linear-gradient(145deg, #b0d8f0 0%, #78b8e0 50%, #4898c8 100%);
+            border-radius: 38px / 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 3px rgba(0,255,204,.35), 0 4px 16px rgba(0,0,0,.5);
+            position: relative;
+            z-index: 2;
+        }
+        .bot-face-screen {
+            width: 52px; height: 40px;
+            background: #05050a;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,.7), 0 0 10px rgba(0,255,204,.4);
+            border: 1.5px solid rgba(0,255,204,.6);
+        }
+        .bot-eyes { display: flex; gap: 8px; align-items: center; }
+        .bot-eye {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--bot-cyan);
+            box-shadow: 0 0 7px var(--bot-cyan), 0 0 14px var(--bot-cyan2);
+            animation: eyeBlink 4s ease-in-out infinite;
+        }
+        @keyframes eyeBlink {
+            0%,92%,100% { transform: scaleY(1); }
+            95%          { transform: scaleY(.1); }
+        }
+        .bot-smile {
+            width: 20px; height: 8px;
+            border-bottom: 2.5px solid var(--bot-cyan);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 3px 6px rgba(0,255,204,.5);
+        }
+        .bot-body {
+            width: 64px; height: 52px;
+            background: linear-gradient(160deg, #98c8e8 0%, #68a8d0 100%);
+            border-radius: 14px;
+            margin-top: -4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.4);
+            position: relative; z-index: 1;
+        }
+        .bot-chest {
+            width: 18px; height: 18px;
+            background: #05050a;
+            border-radius: 50%;
+            border: 1.5px solid rgba(0,255,204,.7);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .bot-chest-inner {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--bot-cyan);
+            box-shadow: 0 0 8px var(--bot-cyan);
+            animation: chestPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes chestPulse {
+            0%,100% { opacity:.7; transform:scale(.85); }
+            50%      { opacity:1; transform:scale(1); box-shadow:0 0 16px var(--bot-cyan); }
+        }
+        .bot-body-dots { display: flex; gap: 5px; }
+        .bot-body-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: rgba(0,255,204,.55);
+            box-shadow: 0 0 4px var(--bot-cyan);
+        }
+        .bot-arms {
+            position: absolute;
+            top: 82px; left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+        .bot-arm {
+            width: 9px; height: 30px;
+            background: linear-gradient(to bottom, #88b8d8, #58a0c0);
+            border-radius: 5px;
+            box-shadow: 0 0 6px rgba(0,255,204,.3);
+        }
+        .bot-arm.left {
+            transform-origin: top center;
+            animation: armWave 3s ease-in-out infinite;
+        }
+        @keyframes armWave {
+            0%,100% { transform: rotate(-8deg); }
+            50%      { transform: rotate(12deg); }
+        }
+        .bot-name {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--bot-cyan);
+            text-transform: uppercase;
+            margin-top: 8px;
+            text-shadow: 0 0 10px var(--bot-cyan2);
+        }
+
+        .bot-greeting {
+            margin: 0 14px;
+            background: var(--bot-bubble);
+            border: 1px solid rgba(0,255,204,.2);
+            border-radius: 14px 14px 14px 4px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--bot-light);
+            line-height: 1.55;
+            position: relative;
+        }
+        .bot-greeting::before {
+            content: '';
+            position: absolute;
+            top: -6px; left: 20px;
+            width: 10px; height: 10px;
+            background: var(--bot-bubble);
+            border-left: 1px solid rgba(0,255,204,.2);
+            border-top: 1px solid rgba(0,255,204,.2);
+            transform: rotate(45deg);
+        }
+
+        .bot-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 14px 4px;
+        }
+        .bot-chip {
+            background: rgba(0,255,204,.08);
+            border: 1px solid rgba(0,255,204,.3);
+            color: var(--bot-cyan);
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+            white-space: nowrap;
+        }
+        .bot-chip:hover { background: rgba(0,255,204,.2); transform: scale(1.05); }
+
+        .bot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 200px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0,255,204,.3) transparent;
+        }
+        .bot-messages::-webkit-scrollbar { width: 4px; }
+        .bot-messages::-webkit-scrollbar-thumb { background: rgba(0,255,204,.3); border-radius: 4px; }
+
+        .bot-msg {
+            max-width: 83%;
+            padding: 9px 13px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-break: break-word;
+            animation: msgPop .2s cubic-bezier(.34,1.56,.64,1);
+        }
+        @keyframes msgPop {
+            from { transform: scale(.85); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+        .bot-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #0d3b2a, #0d2b1a);
+            color: #d0ffe8;
+            border-bottom-right-radius: 4px;
+            border: 1px solid rgba(0,255,204,.2);
+        }
+        .bot-msg.bot {
+            align-self: flex-start;
+            background: var(--bot-bubble);
+            color: var(--bot-light);
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(0,255,204,.15);
+        }
+        .bot-typing {
+            align-self: flex-start;
+            display: flex;
+            gap: 5px;
+            padding: 10px 14px;
+            background: var(--bot-bubble);
+            border-radius: 14px;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(0,255,204,.15);
+        }
+        .bot-typing span {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--bot-cyan);
+            animation: typingDot .9s ease-in-out infinite;
+        }
+        .bot-typing span:nth-child(2) { animation-delay: .18s; }
+        .bot-typing span:nth-child(3) { animation-delay: .36s; }
+        @keyframes typingDot {
+            0%,60%,100% { transform: translateY(0); opacity: .5; }
+            30%          { transform: translateY(-5px); opacity: 1; }
+        }
+
+        .bot-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px 12px;
+            background: rgba(5,5,10,.85);
+            border-top: 1px solid rgba(0,255,204,.12);
+        }
+        .bot-input-wrap {
+            flex: 1;
+            background: #0d1a0d;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            box-shadow: 0 0 0 1.5px rgba(0,255,204,.3);
+            transition: box-shadow .2s;
+        }
+        .bot-input-wrap:focus-within {
+            box-shadow: 0 0 0 2px var(--bot-cyan), 0 0 14px rgba(0,255,204,.25);
+        }
+        .bot-input-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--bot-cyan);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding-right: 6px;
+            border-right: 1px solid rgba(0,255,204,.25);
+            margin-right: 6px;
+            line-height: 36px;
+        }
+        .bot-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px;
+            color: #d0ffe8;
+            height: 36px;
+            font-family: inherit;
+        }
+        .bot-input::placeholder { color: #2a5a3a; }
+        .bot-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform .2s, box-shadow .2s;
+            flex-shrink: 0;
+        }
+        .bot-btn:hover { transform: scale(1.12); }
+        .bot-btn-send {
+            background: linear-gradient(135deg, var(--bot-cyan), var(--bot-cyan2));
+            box-shadow: 0 0 10px rgba(0,255,204,.5);
+        }
+        .bot-btn-send:hover { box-shadow: 0 0 20px rgba(0,255,204,.9); }
+        .bot-btn-send svg { fill: #05050a; width: 17px; height: 17px; }
+        .bot-btn-clear {
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(0,255,204,.2);
+        }
+        .bot-btn-clear svg { fill: var(--bot-cyan); width: 15px; height: 15px; }
+        .bot-btn-clear:hover { background: rgba(0,255,204,.1); }
+    </style>
+</head>
+<body>
+
+<!-- ── Cyber Helpline Badge ──────────────────────────────── -->
+<a class="helpline-badge" href="tel:1930" title="Report Cyber Fraud Immediately" aria-label="Cyber Crime Helpline 1930">
+    <span class="phone-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/>
+        </svg>
+    </span>
+    <span class="badge-text">
+        <span class="badge-label">Cyber Helpline</span>
+        <span class="badge-number">1930</span>
+    </span>
+</a>
+
+<div class="topbar">🛡️ SCAMGUARD AI | LIVE THREAT MONITOR</div>
+
+<div class="main">
+    <div class="info-panel">
+        <h2 style="color: var(--glow-color)">System Status</h2>
+        <p><b>Database:</b> Active<br><b>AI Scanner:</b> Online</p>
+        <p>If a URL is not in our database, our AI performs a <b>Real-Time Lexical Audit</b> and flags it for developer review.</p>
+        <h1 style="color: red;">cyber awareness</h1>
+            <p>* Never share OTP or passwords,
+No bank or company will ever ask for it<br>
+
+* Don't act in a hurry
+Scammers create urgency to trick you<br>
+
+* Don't click unknown links
+It can steal your data or money<br>
+
+* If it sounds too good, it's fake
+Free money, prizes its a scam<br>
+
+* If it feels wrong, stop immediately
+Trust your doubt and check first    </p>
+    </div>
+
+    <div class="scanner-container">
+        <h1 id="header-text">Threat Analysis</h1>
+        <input type="text" id="phone" placeholder="📱 Phone Number">
+        <input type="text" id="url" placeholder="🔗 Paste URL to check">
+        <textarea id="message" rows="4" placeholder="💬 Paste SMS/Message content"></textarea>
+        
+        <p id="input-error-msg" class="input-error-msg">⚠️ Please enter a phone number, URL, or message to scan.</p>
+        <button class="btn-scan" id="scanBtn" onclick="checkScam()">START DEEP SCAN</button>
+        
+        <button id="reportBtn" class="btn-report" onclick="window.open('https://cybervolunteer.mha.gov.in/', '_blank')">
+            🚨 OFFICIAL COMPLAINT
+        </button>
+        <button id="addScamBtn" class="btn-report" style="border-color: #ffa500; color: #ffa500; margin-left: 10px;" onclick="manualAddScam()">
+            ➕ ADD SCAM 
+        </button>
+
+        <!-- Loading state shown while scan is in progress -->
+        <div id="scan-loading">
+            <div class="scan-dots"><span></span><span></span><span></span></div>
+            <p style="margin:10px 0 0; font-size:12px; color:#aaa;">AI is analysing your input…</p>
+        </div>
+
+        <!-- Result area — hidden until a scan completes -->
+        <div id="result-area">
+            <h2 id="res-status" style="margin:0 0 4px; font-size:20px;"></h2>
+            <div class="risk-meter-wrap">
+                <div class="risk-bar-bg">
+                    <div class="risk-bar-fill" id="risk-bar"></div>
+                </div>
+                <div class="risk-labels"><span>Safe</span><span>Medium</span><span>High Risk</span></div>
+            </div>
+            <p id="res-risk" style="margin:6px 0 12px; font-size:22px; font-weight:bold;"></p>
+            <ul id="res-reasons" style="text-align:left; color:#ddd; font-size:14px; padding-left:18px; margin:0; line-height:1.9;"></ul>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="info-box">
+            <h3 style="color: #ffa500">HOW TO USE SCAMGUARD</h3>
+            <p>•Enter a phone number, email, or website link in the search box<br><br>
+
+• Click the "START DEEP SCAN" button<br><br>
+
+• Wait a few seconds while we analyze the data<br><br>
+
+•View the result (Safe / Suspicious / Scam)<br><br>
+
+•The interface turns red when a high-risk scam is detected <br><br>
+
+•If a high-risk scam is detected, click the 'Official Complaint' button to file a report through the Cyber Crime Portal.<br><br>
+
+•Read the explanation to understand why,<br><br>
+
+•Follow the cyber awareness shown</p>
+        </div>
+    </div>
+</div>
+
+<!-- FAB Toggle Button -->
+<button id="bot-fab" aria-label="Open ScamGuard Assistant" title="Ask ScamGuard AI">
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="18" cy="7"  r="3" fill="#00ffcc"/>
+    <rect   x="17" y="9"  width="2" height="5" rx="1" fill="#00b8d4"/>
+    <circle cx="30" cy="7"  r="3" fill="#00ffcc"/>
+    <rect   x="29" y="9"  width="2" height="5" rx="1" fill="#00b8d4"/>
+    <ellipse cx="24" cy="20" rx="12" ry="11" fill="#78b8e0"/>
+    <rect x="16" y="14" width="16" height="12" rx="3" fill="#05050a" stroke="#00ffcc" stroke-width="1"/>
+    <circle cx="20" cy="20" r="2.5" fill="#00ffcc"/>
+    <circle cx="28" cy="20" r="2.5" fill="#00ffcc"/>
+    <path d="M19 23 Q24 27 29 23" stroke="#00ffcc" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <rect x="17" y="30" width="14" height="12" rx="4" fill="#68a8d0"/>
+    <circle cx="24" cy="36" r="3" fill="#05050a" stroke="#00ffcc" stroke-width="1"/>
+    <circle cx="24" cy="36" r="1.5" fill="#00ffcc"/>
+    <path d="M21 32 L24 30 L27 32 L27 35 Q24 37 21 35 Z" fill="rgba(0,255,204,0.3)" stroke="#00ffcc" stroke-width=".5"/>
+    <defs>
+      <filter id="glow"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+  </svg>
+</button>
+
+<!-- Widget Panel -->
+<div id="bot-widget" role="dialog" aria-label="ScamGuard AI Assistant">
+
+  <div class="bot-header">
+    <div class="bot-header-actions">
+      <div class="bot-gear" title="Settings">
+        <svg viewBox="0 0 20 20"><path d="M10 13a3 3 0 100-6 3 3 0 000 6zm7.07-2.07a7 7 0 00.14-1 7 7 0 00-.14-.93l2-1.56a.5.5 0 00.12-.64l-1.88-3.26a.5.5 0 00-.61-.22l-2.36.95a7 7 0 00-1.6-.92l-.36-2.5A.5.5 0 0012 1H8a.5.5 0 00-.5.43l-.36 2.5a7 7 0 00-1.6.92L3.18 3.9a.5.5 0 00-.61.22L.69 7.37a.49.49 0 00.12.64l2 1.56a7.1 7.1 0 000 1.86l-2 1.56a.49.49 0 00-.12.64l1.88 3.26c.13.22.4.3.61.22l2.36-.95c.5.35 1.03.64 1.6.92l.36 2.5c.07.25.29.43.5.43h4c.21 0 .43-.18.5-.43l.36-2.5a7 7 0 001.6-.92l2.36.95c.22.08.48 0 .61-.22l1.88-3.26a.49.49 0 00-.12-.64l-2-1.56z"/></svg>
+      </div>
+      <div class="bot-gear" title="Minimize" id="bot-close-gear">
+        <svg viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+      </div>
+    </div>
+
+    <div class="bot-robot">
+      <div class="bot-antennae">
+        <div class="bot-antenna"><div class="bot-antenna-ball"></div><div class="bot-antenna-stem"></div></div>
+        <div class="bot-antenna"><div class="bot-antenna-ball"></div><div class="bot-antenna-stem"></div></div>
+      </div>
+      <div class="bot-head">
+        <div class="bot-face-screen">
+          <div class="bot-eyes"><div class="bot-eye"></div><div class="bot-eye"></div></div>
+          <div class="bot-smile"></div>
+        </div>
+      </div>
+      <div class="bot-body">
+        <div class="bot-chest"><div class="bot-chest-inner"></div></div>
+        <div class="bot-body-dots">
+          <div class="bot-body-dot"></div><div class="bot-body-dot"></div><div class="bot-body-dot"></div>
+        </div>
+      </div>
+      <div class="bot-arms">
+        <div class="bot-arm left"></div>
+        <div class="bot-arm right"></div>
+      </div>
+    </div>
+    <div class="bot-name">🛡️ SCAMGUARD AI</div>
+  </div>
+
+  <div class="bot-greeting" id="bot-greeting">
+    Hey! 👋 I'm your <b>ScamGuard AI</b> assistant.<br>Ask me about scams, cyber safety tips, or how to use this tool!
+  </div>
+
+  <div class="bot-chips" id="bot-chips">
+    <div class="bot-chip" onclick="sendChip('How do I spot a scam SMS?')">📱 Scam SMS tips</div>
+    <div class="bot-chip" onclick="sendChip('What are common online frauds?')">⚠️ Common frauds</div>
+    <div class="bot-chip" onclick="sendChip('How do I use ScamGuard?')">🛡️ How to use</div>
+    <div class="bot-chip" onclick="sendChip('Where do I report a cybercrime in India?')">🚨 Report crime</div>
+  </div>
+
+  <div class="bot-messages" id="bot-messages"></div>
+
+  <div class="bot-input-bar">
+    <div class="bot-input-wrap">
+      <span class="bot-input-label">Ask</span>
+      <input type="text" class="bot-input" id="bot-input" placeholder="Type your question…" autocomplete="off"/>
+    </div>
+    <button class="bot-btn bot-btn-send" id="bot-send" title="Send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+    <button class="bot-btn bot-btn-clear" id="bot-clear" title="Clear chat">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+  </div>
+
+</div>
+
+
+<script>
+/* ─── ScamGuard Main Scanner ─────────────────────────────── */
+async function checkScam() {
+    const btn        = document.getElementById('scanBtn');
+    const reportBtn  = document.getElementById('reportBtn');
+    const addScamBtn = document.getElementById('addScamBtn');
+    const resArea    = document.getElementById('result-area');
+    const loading    = document.getElementById('scan-loading');
+    const errMsg     = document.getElementById('input-error-msg');
+
+    const phone   = document.getElementById("phone").value.trim();
+    const url     = document.getElementById("url").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    // ── Input validation ──────────────────────────────────────────────────
+    if (!phone && !url && !message) {
+        errMsg.style.display = "block";
+        // Shake each empty input
+        ["phone","url","message"].forEach(id => {
+            const el = document.getElementById(id);
+            el.classList.remove("input-shake");
+            void el.offsetWidth; // reflow to restart animation
+            el.classList.add("input-shake");
+            setTimeout(() => el.classList.remove("input-shake"), 500);
+        });
+        return;
+    }
+    errMsg.style.display = "none";
+
+    // ── Reset UI for new scan ──────────────────────────────────────────────
+    btn.innerText = "🔍 SCANNING...";
+    btn.disabled  = true;
+    resArea.style.display  = "none";
+    loading.style.display  = "block";
+    reportBtn.classList.remove('blink-urgent');
+    addScamBtn.classList.remove('blink-medium');
+
+    try {
+        const response = await fetch("https://pauseful-roxy-colorably.ngrok-free.dev/check", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true"
+            },
+            body: JSON.stringify({ phone, url, message })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        // ── Theme color based on risk ──────────────────────────────────────
+        let themeColor = "#00ffcc";
+        if (data.status === "High Risk") {
+            themeColor = "#ff4d4d";
+            reportBtn.classList.add('blink-urgent');
+        } else if (data.status === "Medium Risk") {
+            themeColor = "#ffa500";
+            addScamBtn.classList.add('blink-medium');
+        }
+
+        document.documentElement.style.setProperty('--glow-color', themeColor);
+
+        // ── Animated risk bar ──────────────────────────────────────────────
+        const bar = document.getElementById('risk-bar');
+        bar.style.width = "0%";
+        bar.style.background = themeColor;
+        bar.style.boxShadow = `0 0 8px ${themeColor}`;
+        // Slight delay so CSS transition plays after display:block
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                bar.style.width = data.risk + "%";
+            });
+        });
+
+        // ── Status label ───────────────────────────────────────────────────
+        let displayStatus = data.status || "Unknown";
+        if (data.is_new) displayStatus += " 🆕";
+
+        const statusEl = document.getElementById("res-status");
+        statusEl.innerText = "● " + displayStatus;
+        statusEl.style.color = themeColor;
+
+        // ── Risk score ────────────────────────────────────────────────────
+        document.getElementById("res-risk").innerText = "Risk Score: " + data.risk + "%";
+        document.getElementById("res-risk").style.color = themeColor;
+
+        // ── Reasons list ───────────────────────────────────────────────────
+        const reasons = data.reason || data.reasons || [];
+        const reasonList = document.getElementById("res-reasons");
+        if (reasons.length === 0) {
+            reasonList.innerHTML = "<li>✅ No threats detected — looks safe</li>";
+        } else {
+            reasonList.innerHTML = reasons.map(r => `<li>${r}</li>`).join("");
+        }
+
+        // ── Result border color ────────────────────────────────────────────
+        resArea.style.borderColor = themeColor;
+        resArea.style.boxShadow   = `0 0 20px ${themeColor}22`;
+
+        // Show result, hide loading
+        loading.style.display = "none";
+        resArea.style.display = "block";
+
+    } catch (err) {
+        loading.style.display = "none";
+        resArea.style.display = "block";
+        resArea.style.borderColor = "#ff4d4d";
+        document.getElementById("res-status").innerText = "⚠️ Connection Error";
+        document.getElementById("res-status").style.color = "#ff4d4d";
+        document.getElementById("res-risk").innerText = "";
+        document.getElementById("res-reasons").innerHTML =
+            `<li style="color:#ff6666">Could not reach the server. Make sure <b>app.py</b> is running and your ngrok URL is active.</li>
+             <li style="color:#888; font-size:12px;">Error: ${err.message}</li>`;
+    } finally {
+        btn.innerText = "START DEEP SCAN";
+        btn.disabled  = false;
+    }
+}
+
+async function manualAddScam() {
+    const phone   = document.getElementById("phone").value;
+    const url     = document.getElementById("url").value;
+    const message = document.getElementById("message").value;
+
+    let payload = {};
+    if (url)     payload = { type: "url",     value: url };
+    else if (phone)   payload = { type: "phone",   value: phone };
+    else if (message) payload = { type: "message", value: message };
+    else { alert("Please enter a Phone, URL, or Message first!"); return; }
+
+    try {
+        const response = await fetch("https://pauseful-roxy-colorably.ngrok-free.dev/add_scam", {
+            method: "POST",
+            headers: { 
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true"
+            },
+            body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        alert(result.message);
+    } catch (err) {
+        alert("Failed to add scam. Ensure the server is running.");
+    }
+}
+
+/* ─── Clear stale result when user edits any input ───────── */
+["phone","url","message"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+        document.getElementById("result-area").style.display = "none";
+        document.getElementById("scan-loading").style.display = "none";
+        document.getElementById("input-error-msg").style.display = "none";
+        // Reset theme
+        document.documentElement.style.setProperty('--glow-color', '#00ffcc');
+        document.getElementById('reportBtn').classList.remove('blink-urgent');
+        document.getElementById('addScamBtn').classList.remove('blink-medium');
+    });
+});
+
+/* ─── ScamGuard Chatbot Widget ───────────────────────────── */
+(function () {
+  'use strict';
+
+  const fab      = document.getElementById('bot-fab');
+  const widget   = document.getElementById('bot-widget');
+  const messages = document.getElementById('bot-messages');
+  const input    = document.getElementById('bot-input');
+  const sendBtn  = document.getElementById('bot-send');
+  const clearBtn = document.getElementById('bot-clear');
+  const greeting = document.getElementById('bot-greeting');
+  const chips    = document.getElementById('bot-chips');
+  const closeGear = document.getElementById('bot-close-gear');
+
+  let isOpen    = false;
+  let isWaiting = false;
+  let history   = [];
+
+  fab.addEventListener('click', toggle);
+  closeGear.addEventListener('click', () => { isOpen = true; toggle(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) toggle(); });
+
+  function toggle() {
+    isOpen = !isOpen;
+    widget.classList.toggle('open', isOpen);
+    if (isOpen) setTimeout(() => input.focus(), 320);
+  }
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  sendBtn.addEventListener('click', sendMessage);
+
+  clearBtn.addEventListener('click', () => {
+    messages.innerHTML = '';
+    history = [];
+    greeting.style.display = '';
+    chips.style.display = '';
+    input.focus();
+  });
+
+  window.sendChip = function(text) {
+    input.value = text;
+    sendMessage();
+  };
+
+  function addMessage(text, role) {
+    greeting.style.display = 'none';
+    chips.style.display = 'none';
+    const el = document.createElement('div');
+    el.className = `bot-msg ${role}`;
+    el.innerHTML = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'bot-typing';
+    el.id = 'bot-typing-ind';
+    el.innerHTML = '<span></span><span></span><span></span>';
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function hideTyping() {
+    const el = document.getElementById('bot-typing-ind');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || isWaiting) return;
+    input.value = '';
+    isWaiting = true;
+    sendBtn.disabled = true;
+
+    addMessage(text, 'user');
+    history.push({ role: 'user', content: text });
+    showTyping();
+
+    try {
+      const reply = await callAPI(history);
+      hideTyping();
+      history.push({ role: 'assistant', content: reply });
+      addMessage(reply, 'bot');
+    } catch (err) {
+      hideTyping();
+      addMessage('⚠️ Could not reach the AI. Please try again.', 'bot');
+    } finally {
+      isWaiting = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  async function callAPI(conv) {
+    await new Promise(r => setTimeout(r, 700 + Math.random() * 500));
+    return localScamAnswer(conv[conv.length - 1].content);
+  }
+
+  function localScamAnswer(q) {
+    q = q.toLowerCase();
+
+    if (q.includes('how') && (q.includes('use') || q.includes('work') || q.includes('scamguard'))) {
+      return '🛡️ <b>How to use ScamGuard:</b><br>1. Enter a phone number, URL, or suspicious message in the fields above.<br>2. Click <b>START DEEP SCAN</b>.<br>3. View the risk result — Safe / Medium / High Risk.<br>4. If High Risk, use the <b>Official Complaint</b> button to report it.';
+    }
+    if (q.includes('sms') || q.includes('text message') || q.includes('phishing')) {
+      return '📱 <b>Spot a scam SMS:</b><br>• Creates urgency ("Act NOW or account closed")<br>• Contains unknown short links (bit.ly, tinyurl)<br>• Asks for OTP, password, or bank details<br>• Sender is a generic number, not an official brand ID<br>• Promises prizes or refunds you didn\'t expect.';
+    }
+    if (q.includes('otp') || q.includes('password') || q.includes('share')) {
+      return '🔐 <b>NEVER share your OTP or password!</b><br>No bank, government, or company will ever call/SMS asking for your OTP. Anyone who does is a scammer. Hang up immediately.';
+    }
+    if (q.includes('url') || q.includes('link') || q.includes('website')) {
+      return '🔗 <b>Suspicious link tips:</b><br>• Check for typos: "amaz0n.com" is fake<br>• Avoid HTTP (no lock icon) sites for payments<br>• Paste the URL into ScamGuard\'s URL field above for a deep scan<br>• Hover over links before clicking to see the real destination.';
+    }
+    if (q.includes('report') || q.includes('complaint') || q.includes('cybercrime') || q.includes('india')) {
+      return '🚨 <b>Report cybercrime in India:</b><br>• <b>National Cybercrime Portal:</b> cybercrime.gov.in<br>• <b>Helpline:</b> 1930 (24x7)<br>• <b>Cyber Volunteer Portal:</b> cybervolunteer.mha.gov.in<br>• You can also use the <b>Official Complaint</b> button on this page.';
+    }
+    if (q.includes('fraud') || q.includes('common') || q.includes('type') || q.includes('kind')) {
+      return '⚠️ <b>Common online frauds in India:</b><br>• <b>KYC fraud</b> – fake calls asking to update KYC<br>• <b>UPI scam</b> – "collect request" pretending to send money<br>• <b>Job fraud</b> – fake job offers asking for registration fees<br>• <b>Loan fraud</b> – instant loan apps stealing data<br>• <b>Investment scam</b> – too-good-to-be-true returns<br>• <b>Courier scam</b> – fake customs clearance calls';
+    }
+    if (q.includes('upi') || q.includes('payment') || q.includes('gpay') || q.includes('phonepe')) {
+      return '💸 <b>UPI Safety tips:</b><br>• A payment REQUEST means someone wants money FROM you — do not enter your PIN<br>• Verify the receiver\'s UPI ID before sending<br>• Never scan a QR code sent by a stranger to "receive" money<br>• Enable transaction limits in your UPI app settings.';
+    }
+    if (q.includes('safe') || q.includes('trust') || q.includes('check') || q.includes('verify')) {
+      return '✅ <b>How to verify if something is safe:</b><br>• Use the ScamGuard scanner above<br>• Search the phone number on Truecaller<br>• Check URL reputation at virustotal.com<br>• Call the official company number independently — never use the number given by the caller.';
+    }
+    if (q.includes('hello') || q.includes('hi') || q.includes('hey') || q.includes('namaste')) {
+      return '👋 Hello! I\'m <b>ScamGuard AI</b>. Ask me anything about:<br>• Identifying scams & phishing<br>• UPI / payment safety<br>• How to use ScamGuard<br>• Where to report cybercrime in India';
+    }
+
+    return '🤖 I\'m not sure about that specific query. Try asking about:<br>• <i>How to spot scam SMS</i><br>• <i>UPI payment safety</i><br>• <i>How to report cybercrime</i><br>• <i>How to use ScamGuard</i><br><br>Or paste a suspicious number/URL in the scanner above for an instant check!';
+  }
+
+})();
+</script>
+</body>
+</html>
